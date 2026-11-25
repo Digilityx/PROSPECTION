@@ -316,7 +316,7 @@ export function ContactDrawer({ contact, onClose, onSaved, isAdmin: adminMode = 
 
     // Priority order (highest wins)
     const STATUT_PRIORITY: Record<string, { priority: number; entrepriseStatut: string }> = {
-      'Client à date':    { priority: 5, entrepriseStatut: 'Devenu client Digileads' },
+      // 'Client à date' n'est volontairement pas mappé : seul 'Client Digileads' rend l'entreprise cliente Digileads.
       'Client Digileads': { priority: 6, entrepriseStatut: 'Devenu client Digileads' },
       'Sélectionné':    { priority: 4, entrepriseStatut: 'Deal en cours' },
       'Intéressé':      { priority: 4, entrepriseStatut: 'Deal en cours' },
