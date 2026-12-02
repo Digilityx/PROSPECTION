@@ -369,8 +369,8 @@ export function ContactDrawer({ contact, onClose, onSaved, isAdmin: adminMode = 
       <div className="space-y-6">
         {/* Info header */}
         <div className="rounded-lg bg-muted/50 p-4 space-y-2">
-          {contact.company_name && (
-            <p className="text-sm text-muted-foreground">{contact.company_name}</p>
+          {(linkedEntrepriseName ?? contact.company_name) && (
+            <p className="text-sm text-muted-foreground">{linkedEntrepriseName ?? contact.company_name}</p>
           )}
           {contact.location && (
             <p className="text-sm text-muted-foreground">{contact.location}</p>

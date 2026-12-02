@@ -87,7 +87,7 @@ interface ContactRow {
   historique_relationnel: string | null
   entreprise_id: string | null
   owner_membre_id: string | null
-  entreprises: { tier: string | null; statut_entreprise: string | null } | { tier: string | null; statut_entreprise: string | null }[] | null
+  entreprises: { tier: string | null; statut_entreprise: string | null; company_name: string | null } | { tier: string | null; statut_entreprise: string | null; company_name: string | null }[] | null
 }
 
 const PAGE_SIZE = 50
@@ -220,7 +220,7 @@ export default function Contacts() {
     if (!contactParam) return
     supabase
       .from('contacts')
-      .select('id, first_name, last_name, position, company_name, location, linkedin_url, id_url_linkedin, email, persona, hierarchie, statut_contact, historique_relationnel, niveau_de_relation, scoring, nb_personnes_digi_relation, contact_digi, is_digi_employee, entreprise_id, owner_membre_id, entreprises(tier, statut_entreprise)')
+      .select('id, first_name, last_name, position, company_name, location, linkedin_url, id_url_linkedin, email, persona, hierarchie, statut_contact, historique_relationnel, niveau_de_relation, scoring, nb_personnes_digi_relation, contact_digi, is_digi_employee, entreprise_id, owner_membre_id, entreprises(tier, statut_entreprise, company_name)')
       .eq('id', contactParam)
       .single()
       .then(({ data }) => {
@@ -276,7 +276,7 @@ export default function Contacts() {
       }
 
       const needsEntrepriseJoin = tierFilter !== 'all' || amFilter !== 'all'
-      const joinType = needsEntrepriseJoin ? 'entreprises!inner(tier, account_manager_id, statut_entreprise)' : 'entreprises(tier, statut_entreprise)'
+      const joinType = needsEntrepriseJoin ? 'entreprises!inner(tier, account_manager_id, statut_entreprise, company_name)' : 'entreprises(tier, statut_entreprise, company_name)'
       let query = supabase
         .from('contacts')
         .select(`id, first_name, last_name, position, company_name, location, linkedin_url, id_url_linkedin, email, persona, hierarchie, statut_contact, historique_relationnel, niveau_de_relation, scoring, nb_personnes_digi_relation, contact_digi, is_digi_employee, entreprise_id, owner_membre_id, ${joinType}`)
@@ -390,7 +390,7 @@ export default function Contacts() {
       if (!restrictToMembreId) return [] as ContactRow[]
       const { data, error } = await supabase
         .from('contacts')
-        .select('id, first_name, last_name, position, company_name, location, linkedin_url, id_url_linkedin, email, persona, hierarchie, statut_contact, historique_relationnel, niveau_de_relation, scoring, nb_personnes_digi_relation, contact_digi, is_digi_employee, entreprise_id, owner_membre_id, contacts_membres_relations!inner(membre_id)')
+        .select('id, first_name, last_name, position, company_name, location, linkedin_url, id_url_linkedin, email, persona, hierarchie, statut_contact, historique_relationnel, niveau_de_relation, scoring, nb_personnes_digi_relation, contact_digi, is_digi_employee, entreprise_id, owner_membre_id, entreprises(tier, statut_entreprise, company_name), contacts_membres_relations!inner(membre_id)')
         .eq('contact_digi', true)
         .eq('is_digi_employee', false)
         .eq('masque', false)
@@ -817,6 +817,8 @@ export default function Contacts() {
               <TableBody>
                 {allContacts.map(c => {
                   const companyCount = c.entreprise_id ? (entrepriseContactCounts.get(c.entreprise_id) ?? 0) : 0;
+                  const linkedEnt = Array.isArray(c.entreprises) ? c.entreprises[0] : c.entreprises;
+                  const displayCompany = linkedEnt?.company_name ?? c.company_name;
                   const canOpen = userIsAdmin
                   return (
                     <TableRow key={c.id} className={canOpen ? 'cursor-pointer' : ''} onClick={() => canOpen && setSelected(c)} data-state={checkedIds.has(c.id) ? 'selected' : undefined}>
@@ -855,10 +857,10 @@ export default function Contacts() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
-                          <p className="text-sm truncate max-w-[140px]">{c.company_name ?? '—'}</p>
+                          <p className="text-sm truncate max-w-[140px]">{displayCompany ?? '—'}</p>
                           {c.entreprise_id && companyCount > 0 && (
                             <Link
-                              to={`/contacts?entreprise=${c.entreprise_id}&nom=${encodeURIComponent(c.company_name ?? '')}`}
+                              to={`/contacts?entreprise=${c.entreprise_id}&nom=${encodeURIComponent(displayCompany ?? '')}`}
                               onClick={e => e.stopPropagation()}
                               title={`${companyCount} contact${companyCount > 1 ? 's' : ''} dans cette entreprise — cliquer pour voir`}
                             >
