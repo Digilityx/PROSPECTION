@@ -13,7 +13,7 @@
 import XLSX from 'xlsx'
 import fs from 'fs'
 import path from 'path'
-import { isFakeEntity, prescripteurSecteur } from './lib/secteur-overrides.mjs'
+import { isFakeEntity, prescripteurSecteur, prescripteurHorsCible } from './lib/secteur-overrides.mjs'
 
 const INPUT_FILE = 'ENTREPRISES_ENRICHIES.xlsx'
 const OUT_DIR = 'scripts/generated-sql'
@@ -309,6 +309,10 @@ for (const r of rows) {
     const presc = prescripteurSecteur(nom)
     if (presc) {
       update.secteur_digi = presc
+      hasChange = true
+    }
+    if (prescripteurHorsCible(nom)) {
+      update.hors_cible = true
       hasChange = true
     }
   }

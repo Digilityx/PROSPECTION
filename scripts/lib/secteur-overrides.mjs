@@ -3,9 +3,9 @@
  * Source : fichier corrections_secteurs_2026-12-08.xlsx (décisions validées le 08/12/2026).
  *
  *  - FAKE_ENTITIES : fausses entités (pas des entreprises) -> hors_cible à l'import.
- *  - PRESCRIPTEURS : fonds / réseaux / cabinets prescripteurs (Prescripteur = Oui) -> secteur
+ *  - PRESCRIPTEURS : fonds / réseaux / cabinets prescripteurs (Oui et Non) -> secteur
  *    « [Secteur] - Prescripteur » imposé, quel que soit le libellé d'industrie LinkedIn.
- *    Les fiches « Prescripteur = Non » du fichier ne sont pas automatisées (relecture manuelle).
+ *    Prescripteur = Non sur une fiche « - Prescripteur » -> hors_cible (hors ICP), décision du 08/12/2026.
  */
 
 export function normalizeName(name) {
@@ -23,49 +23,94 @@ export function isFakeEntity(name) {
   return FAKE_ENTITIES.has(normalizeName(name))
 }
 
+// [nom, secteur imposé, Prescripteur ? (Oui/Non)] — noms du fichier + noms réels en base (alias).
+// Sociétés de gestion (Amundi, Ofi Invest, Groupama AM, Swiss Life AM, Pictet AM, CBRE IM) : non listées, restent en BAF.
 const PRESCRIPTEURS_LIST = [
-  ['Bpifrance', 'BAF - Prescripteur'],
-  ['Eurazeo', 'BAF - Prescripteur'],
-  ['Siparex', 'BAF - Prescripteur'],
-  ['IK Partners', 'BAF - Prescripteur'],
-  ['Keensight Capital', 'BAF - Prescripteur'],
-  ['Andera Partners', 'BAF - Prescripteur'],
-  ['Arkéa Capital', 'BAF - Prescripteur'],
-  ['KKR', 'BAF - Prescripteur'],
-  ['Astorg', 'BAF - Prescripteur'],
-  ['Oakley Capital', 'BAF - Prescripteur'],
-  ['Abenex', 'BAF - Prescripteur'],
-  ['Tikehau Capital (private equity)', 'BAF - Prescripteur'],
-  ['Omnes Capital', 'BAF - Prescripteur'],
-  ['Permira', 'BAF - Prescripteur'],
-  ['H.I.G. Europe', 'BAF - Prescripteur'],
-  ['NCI (Normandie Capital Investissement)', 'BAF - Prescripteur'],
-  ['Summit Partners', 'BAF - Prescripteur'],
-  ['Stratexio', 'Organisations & Réseaux - Prescripteur'],
-  ['SNITEM', 'Organisations & Réseaux - Prescripteur'],
-  ['France Assureurs', 'Organisations & Réseaux - Prescripteur'],
-  ['HTI Executive Search (Healthcare & Technology International)', 'Recrutement - Prescripteur'],
-  ['Les Entrepreneurs et Dirigeants Chrétiens (Les EDC)', 'Organisations & Réseaux - Prescripteur'],
-  ['Leem (Les Entreprises du Médicament)', 'Organisations & Réseaux - Prescripteur'],
-  ['FBF (Fédération Bancaire Française)', 'Organisations & Réseaux - Prescripteur'],
-  ['METI (Mouvement des ETI)', 'Organisations & Réseaux - Prescripteur'],
-  ['CIGREF', 'Organisations & Réseaux - Prescripteur'],
-  ['Medicen Paris Region', 'Organisations & Réseaux - Prescripteur'],
-  ['Finance Innovation', 'Organisations & Réseaux - Prescripteur'],
-  ['AFG (Association Française de la Gestion financière)', 'Organisations & Réseaux - Prescripteur'],
-  ['ROAM (Réunion des Organismes d\'Assurance Mutuelle)', 'Organisations & Réseaux - Prescripteur'],
-  ['Mutualité Française (FNMF)', 'Organisations & Réseaux - Prescripteur'],
-  ['CTIP (Centre Technique des Institutions de Prévoyance)', 'Organisations & Réseaux - Prescripteur'],
-  ['ASF (Association française des Sociétés Financières)', 'Organisations & Réseaux - Prescripteur'],
-  ['Planète CSCA', 'Organisations & Réseaux - Prescripteur'],
-  ['Paris Europlace', 'Organisations & Réseaux - Prescripteur'],
-  ['AMRAE', 'Organisations & Réseaux - Prescripteur'],
-  ['FHP (Fédération de l\'Hospitalisation Privée)', 'Organisations & Réseaux - Prescripteur'],
-  ['Croissance Plus', 'Organisations & Réseaux - Prescripteur'],
+  ['Bpifrance', 'BAF - Prescripteur', 'Oui'],
+  ['Eurazeo', 'BAF - Prescripteur', 'Oui'],
+  ['Siparex', 'BAF - Prescripteur', 'Oui'],
+  ['IK Partners', 'BAF - Prescripteur', 'Oui'],
+  ['Keensight Capital', 'BAF - Prescripteur', 'Oui'],
+  ['Andera Partners', 'BAF - Prescripteur', 'Oui'],
+  ['Arkéa Capital', 'BAF - Prescripteur', 'Oui'],
+  ['KKR', 'BAF - Prescripteur', 'Oui'],
+  ['Astorg', 'BAF - Prescripteur', 'Oui'],
+  ['Oakley Capital', 'BAF - Prescripteur', 'Oui'],
+  ['Abenex', 'BAF - Prescripteur', 'Oui'],
+  ['Tikehau Capital (private equity)', 'BAF - Prescripteur', 'Oui'],
+  ['IDIA Capital Investissement', 'BAF - Prescripteur', 'Non'],
+  ['Omnes Capital', 'BAF - Prescripteur', 'Oui'],
+  ['Permira', 'BAF - Prescripteur', 'Oui'],
+  ['Partech', 'BAF - Prescripteur', 'Non'],
+  ['Serena', 'BAF - Prescripteur', 'Non'],
+  ['Elaia', 'BAF - Prescripteur', 'Non'],
+  ['ISAI', 'BAF - Prescripteur', 'Non'],
+  ['H.I.G. Europe', 'BAF - Prescripteur', 'Oui'],
+  ['NCI (Normandie Capital Investissement)', 'BAF - Prescripteur', 'Oui'],
+  ['Summit Partners', 'BAF - Prescripteur', 'Oui'],
+  ['Seventure Partners', 'BAF - Prescripteur', 'Non'],
+  ['Ring Capital', 'BAF', 'Non'],
+  ['Kima Ventures', 'BAF', 'Non'],
+  ['Antler', 'BAF', 'Non'],
+  ['Paris Business Angels', 'Organisations & Réseaux', 'Non'],
+  ['Go Capital', 'BAF', 'Non'],
+  ['Orange Ventures', 'BAF', 'Non'],
+  ['ALIAD (Air Liquide Venture Capital)', 'Industrie & Énergie', 'Non'],
+  ['Extendam', 'BAF', 'Non'],
+  ['APM Association Progrès du Management', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Stratexio', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['CRA (Cédants et Repreneurs d\'Affaires)', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['CEC (Convention des Entreprises pour le Climat)', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['SNITEM', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['France Assureurs', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['France Biotech', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Fédération du Commerce Coopératif et Associé (FCA)', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Business France', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Non'],
+  ['CCI Paris Île-de-France', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Non'],
+  ['CCI France', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Non'],
+  ['HTI Executive Search (Healthcare & Technology International)', 'Recrutement - Prescripteur', 'Oui'],
+  ['Grant Alexander Executive Search', 'Recrutement - Prescripteur', 'Non'],
+  ['Elzéar Executive Search', 'Recrutement - Prescripteur', 'Non'],
+  ['Quotacom', 'Recrutement - Prescripteur', 'Non'],
+  ['VALTUS', 'Recrutement - Prescripteur', 'Non'],
+  ['Reactive Executive', 'Recrutement - Prescripteur', 'Non'],
+  ['ADEQUANCY', 'Recrutement - Prescripteur', 'Non'],
+  ['Les Entrepreneurs et Dirigeants Chrétiens (Les EDC)', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['Frenchfounders', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Réseau Entreprendre', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Réseau Entreprendre Paris', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Club Bootstrap', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Bpifrance Le Hub', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['numeum', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Alliance Digitale', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['FLUPA', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['ESSEC Alumni', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Paris&Co', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['makesense', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Legalcluster', 'Technologie & IT - Prescripteur', 'Non'],
+  ['France Invest', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['AFG (Association Française de la Gestion financière)', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['Unicancer', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Fédération Hospitalière de France (FHF)', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['ADEQUANCY | Management de transition', 'Recrutement - Prescripteur', 'Non'],
+  ['AFG', 'Organisations & Réseaux - Prescripteur', 'Oui'],
+  ['CCI Paris', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Non'],
+  ['Convention des Entreprises pour le Climat', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['Fédération Hospitalière de France', 'Organisations & Réseaux - Prescripteur', 'Non'],
+  ['ISAI Gestion', 'BAF - Prescripteur', 'Non'],
+  ['Reactive Executive - Leader en Interim Management', 'Recrutement - Prescripteur', 'Non'],
+  ['Tikehau Capital', 'BAF - Prescripteur', 'Oui'],
+  ['VALTUS - Leader Européen du Management de Transition', 'Recrutement - Prescripteur', 'Non'],
 ]
 
-const PRESCRIPTEURS = new Map(PRESCRIPTEURS_LIST.map(([n, s]) => [normalizeName(n), s]))
+const PRESCRIPTEURS = new Map(PRESCRIPTEURS_LIST.map(([n, s, p]) => [normalizeName(n), { secteur: s, prescripteur: p }]))
 
 export function prescripteurSecteur(name) {
-  return PRESCRIPTEURS.get(normalizeName(name)) ?? null
+  return PRESCRIPTEURS.get(normalizeName(name))?.secteur ?? null
+}
+
+/** Fiche « - Prescripteur » avec Prescripteur = Non -> hors_cible (hors ICP). */
+export function prescripteurHorsCible(name) {
+  const p = PRESCRIPTEURS.get(normalizeName(name))
+  return !!p && p.secteur.endsWith('- Prescripteur') && p.prescripteur === 'Non'
 }
