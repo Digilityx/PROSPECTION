@@ -99,7 +99,7 @@ Colonnes principales :
 | `company_employee_range` | TEXT | Range textuel Phantombuster |
 | `company_location` | TEXT | |
 | `company_typology` | TEXT | `Grand Groupe` \| `ETI` \| `PME` \| `TPE` \| `Startup` |
-| `secteur_digi` | TEXT | Voir liste des 16 secteurs ci-dessous |
+| `secteur_digi` | TEXT | Voir liste des 23 secteurs ci-dessous |
 | `linkedin_industry` | TEXT | Secteur brut LinkedIn |
 | `icp` | BOOLEAN | Calculé automatiquement par trigger |
 | `hors_cible` | BOOLEAN | `false` par défaut — si `true`, le tier est forcé à `'Hors cible'` et le calcul automatique est ignoré |
@@ -121,8 +121,9 @@ Colonnes principales :
 | `scoring_icp` | INTEGER | |
 | `created_at` / `updated_at` | TIMESTAMPTZ | |
 
-**16 secteurs `secteur_digi` :**
-Pharma/Santé, BAF, Éducation & Formation, Tourisme, Hôtellerie & Loisirs, Technologie & IT, Prestations aux entreprises, Media & Communication, Recrutement, Commerce de Détail, Luxe, Services aux Consommateurs, Industrie & Énergie, Transports & Logistique, Immobilier & Construction, Public & Administrations, Concurrent
+**23 secteurs `secteur_digi` (dont 5 « - Prescripteur ») :**
+Pharma/Santé, BAF, Éducation & Formation, Hôtellerie, Restauration & Loisirs, Technologie & IT, Prestations aux entreprises, Media & Communication, Recrutement, Commerce de Détail, Luxe, Services aux Consommateurs, Industrie & Énergie, Transports & Logistique, Immobilier & Construction, Administrations & Organisations publiques/non lucratives, Concurrent
+Nouveaux (08/12/2026) : Organisations & Réseaux, Agroalimentaire & Biens de consommation, et les valeurs « BAF / Organisations & Réseaux / Recrutement / Administrations & Organisations publiques/non lucratives / Technologie & IT - Prescripteur ».
 
 ---
 
@@ -261,9 +262,9 @@ Relation many-to-many entre contacts et membres.
 |-----------|------|-----|
 | `hors_cible = true` (positionné manuellement) | **Hors cible** | Non |
 | `company_typology` NULL, TPE ou Startup | Hors-Tier | Non |
-| `secteur_digi = 'Concurrent'` ou `'Public & Administrations'` | Hors-Tier | Non |
+| `secteur_digi = 'Concurrent'` ou `'Administrations & Organisations publiques/non lucratives'` | Hors-Tier | Non |
 | Typologie éligible × secteur NULL | Tier 3 | Non spécifié |
-| Secteur = Pharma/Santé ou BAF | **Tier 1** | Oui |
+| Secteur = Pharma/Santé, BAF ou BAF - Prescripteur | **Tier 1** | Oui |
 | Autres secteurs ICP | **Tier 2** | Oui |
 
 **Règle "Hors cible" :** le flag `hors_cible` prend la priorité absolue sur le calcul automatique. Il est positionné manuellement depuis le drawer entreprise (checkbox). Un changement de secteur ou de typology ne l'efface pas — seul un décoché manuel le remet à `false`. Le trigger surveille désormais `company_typology`, `secteur_digi` **et** `hors_cible`.
@@ -306,9 +307,11 @@ Trigger `auto_assign_account_manager` — s'exécute sur INSERT/UPDATE de `secte
 | Secteur | Typologie | Pool AM |
 |---------|-----------|---------|
 | **Pharma/Santé** | toutes | François Coulon, Clément Guichard, Alexandre Koch, Alexandra Martin |
-| **BAF** | Grand Groupe | Julien Bechkri, Cindy Renard, Emmanuel Utard, Clément Maria |
-| **BAF** | ETI / PME / TPE / null | Christophe Pelletier, Yanis Sif |
+| **BAF** et **BAF - Prescripteur** | Grand Groupe | Julien Bechkri, Cindy Renard, Emmanuel Utard, Clément Maria |
+| **BAF** et **BAF - Prescripteur** | ETI / PME / TPE / null | Christophe Pelletier, Yanis Sif |
 | Autres | — | Aucune affectation automatique |
+
+Seuls les membres **actifs** (`membres_digilityx.actif = true`) sont éligibles à l'attribution automatique ; un membre parti (décoché) n'est plus attribué.
 
 ---
 

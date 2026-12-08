@@ -60,8 +60,8 @@ const RULES = [
     /apparel.*fashion/i,
   ]},
 
-  // Tourisme, Hôtellerie & Loisirs
-  { secteur: 'Tourisme, Hôtellerie & Loisirs', patterns: [
+  // Hôtellerie, Restauration & Loisirs
+  { secteur: 'Hôtellerie, Restauration & Loisirs', patterns: [
     /touris/i, /hotel/i, /hospitality/i,
     /restaur/i, /leisure/i, /entertainment/i,
     /event management/i, /performing arts/i,
@@ -143,8 +143,8 @@ const RULES = [
     /book.*periodical/i,
   ]},
 
-  // Public & Administrations
-  { secteur: 'Public & Administrations', patterns: [
+  // Administrations & Organisations publiques/non lucratives
+  { secteur: 'Administrations & Organisations publiques/non lucratives', patterns: [
     /government/i,
     /international affair/i, /military.*affair/i, /armed forces/i,
     /law enforcement/i, /public safety/i, /judiciary/i,

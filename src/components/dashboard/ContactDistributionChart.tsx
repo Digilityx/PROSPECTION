@@ -5,16 +5,17 @@ import { useContactDistribution } from '@/lib/hooks/use-supabase'
 
 const ALL_SECTEURS = [
   'Pharma/Santé', 'BAF',
-  'Éducation & Formation', 'Tourisme, Hôtellerie & Loisirs', 'Technologie & IT',
+  'Éducation & Formation', 'Hôtellerie, Restauration & Loisirs', 'Technologie & IT',
   'Prestations aux entreprises', 'Media & Communication', 'Recrutement',
   'Commerce de Détail', 'Luxe', 'Services aux Consommateurs',
-  'Industrie & Énergie', 'Transports & Logistique', 'Immobilier & Construction',
-  'Public & Administrations', 'Concurrent',
+  'Organisations & Réseaux', 'Agroalimentaire & Biens de consommation', 'Industrie & Énergie', 'Transports & Logistique', 'Immobilier & Construction',
+  'Administrations & Organisations publiques/non lucratives', 'Concurrent',
+  'BAF - Prescripteur', 'Organisations & Réseaux - Prescripteur', 'Recrutement - Prescripteur', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Technologie & IT - Prescripteur',
 ]
 
 const SECTEUR_TIER_GROUP: Record<string, string> = {
-  'Pharma/Santé': 'Tier 1', 'BAF': 'Tier 1',
-  'Concurrent': 'Hors-Tier', 'Public & Administrations': 'Hors-Tier',
+  'Pharma/Santé': 'Tier 1', 'BAF': 'Tier 1', 'BAF - Prescripteur': 'Tier 1',
+  'Concurrent': 'Hors-Tier', 'Administrations & Organisations publiques/non lucratives': 'Hors-Tier',
 }
 
 function SecteurFilter({ selected, onChange }: { selected: string[]; onChange: (v: string[]) => void }) {

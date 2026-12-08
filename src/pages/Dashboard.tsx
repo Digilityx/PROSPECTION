@@ -52,11 +52,12 @@ const TIER_BAR_ORDER = ['Tier 1', 'Tier 2', 'Tier 3', 'Hors-Tier', 'Hors cible']
 
 const ALL_SECTEURS_LIST = [
   'Pharma/Santé', 'BAF',
-  'Éducation & Formation', 'Tourisme, Hôtellerie & Loisirs', 'Technologie & IT',
+  'Éducation & Formation', 'Hôtellerie, Restauration & Loisirs', 'Technologie & IT',
   'Prestations aux entreprises', 'Media & Communication', 'Recrutement',
   'Commerce de Détail', 'Luxe', 'Services aux Consommateurs',
-  'Industrie & Énergie', 'Transports & Logistique', 'Immobilier & Construction',
-  'Public & Administrations', 'Concurrent',
+  'Organisations & Réseaux', 'Agroalimentaire & Biens de consommation', 'Industrie & Énergie', 'Transports & Logistique', 'Immobilier & Construction',
+  'Administrations & Organisations publiques/non lucratives', 'Concurrent',
+  'BAF - Prescripteur', 'Organisations & Réseaux - Prescripteur', 'Recrutement - Prescripteur', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Technologie & IT - Prescripteur',
 ]
 
 function SecteurDropdown({ all, selected, onChange }: {
@@ -85,8 +86,8 @@ function SecteurDropdown({ all, selected, onChange }: {
     onChange(selected.includes(s) ? selected.filter(x => x !== s) : [...selected, s])
 
   const tierOf = (s: string) => {
-    if (['Pharma/Santé', 'BAF'].includes(s)) return 'Tier 1'
-    if (['Concurrent', 'Public & Administrations'].includes(s)) return 'Hors-Tier'
+    if (['Pharma/Santé', 'BAF', 'BAF - Prescripteur'].includes(s)) return 'Tier 1'
+    if (['Concurrent', 'Administrations & Organisations publiques/non lucratives'].includes(s)) return 'Hors-Tier'
     if (s === 'Non classé') return 'Tier 3'
     return 'Tier 2'
   }

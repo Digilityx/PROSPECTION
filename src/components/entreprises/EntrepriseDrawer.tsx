@@ -12,10 +12,11 @@ import type {
 
 const TYPOLOGIES: CompanyTypology[] = ['Grand Groupe', 'ETI', 'PME', 'TPE', 'Startup']
 const SECTEURS: SecteurDigi[] = [
-  'Pharma/Santé', 'BAF', 'Éducation & Formation', 'Tourisme, Hôtellerie & Loisirs',
+  'Pharma/Santé', 'BAF', 'Éducation & Formation', 'Hôtellerie, Restauration & Loisirs',
   'Technologie & IT', 'Prestations aux entreprises', 'Media & Communication', 'Recrutement',
-  'Commerce de Détail', 'Luxe', 'Services aux Consommateurs', 'Industrie & Énergie',
-  'Transports & Logistique', 'Immobilier & Construction', 'Public & Administrations', 'Concurrent',
+  'Commerce de Détail', 'Luxe', 'Services aux Consommateurs', 'Organisations & Réseaux', 'Agroalimentaire & Biens de consommation', 'Industrie & Énergie',
+  'Transports & Logistique', 'Immobilier & Construction', 'Administrations & Organisations publiques/non lucratives', 'Concurrent',
+  'BAF - Prescripteur', 'Organisations & Réseaux - Prescripteur', 'Recrutement - Prescripteur', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Technologie & IT - Prescripteur',
 ]
 
 interface MembreOption { id: string; full_name: string }

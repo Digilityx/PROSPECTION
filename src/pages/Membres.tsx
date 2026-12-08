@@ -69,10 +69,11 @@ interface MembreContact {
 }
 
 const SECTEURS = [
-  'Pharma/Santé', 'BAF', 'Éducation & Formation', 'Tourisme, Hôtellerie & Loisirs',
+  'Pharma/Santé', 'BAF', 'Éducation & Formation', 'Hôtellerie, Restauration & Loisirs',
   'Technologie & IT', 'Prestations aux entreprises', 'Media & Communication', 'Recrutement',
-  'Commerce de Détail', 'Luxe', 'Services aux Consommateurs', 'Industrie & Énergie',
-  'Transports & Logistique', 'Immobilier & Construction', 'Public & Administrations', 'Concurrent',
+  'Commerce de Détail', 'Luxe', 'Services aux Consommateurs', 'Organisations & Réseaux', 'Agroalimentaire & Biens de consommation', 'Industrie & Énergie',
+  'Transports & Logistique', 'Immobilier & Construction', 'Administrations & Organisations publiques/non lucratives', 'Concurrent',
+  'BAF - Prescripteur', 'Organisations & Réseaux - Prescripteur', 'Recrutement - Prescripteur', 'Administrations & Organisations publiques/non lucratives - Prescripteur', 'Technologie & IT - Prescripteur',
 ]
 
 function SecteurMultiSelect({ values, onChange, activeClass }: {
