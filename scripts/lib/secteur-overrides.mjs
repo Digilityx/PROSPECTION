@@ -114,3 +114,22 @@ export function prescripteurHorsCible(name) {
   const p = PRESCRIPTEURS.get(normalizeName(name))
   return !!p && p.secteur.endsWith('- Prescripteur') && p.prescripteur === 'Non'
 }
+
+// ── Détection des CANDIDATS prescripteurs (à décider par Cyrielle, jamais appliqués seuls) ──
+// Une entreprise dont le nom évoque un fonds, un réseau, une fédération, un club, un cabinet de
+// chasse… et qui n'est pas déjà dans la liste ci-dessus. Le script les range dans un CSV « à décider » ;
+// Prescripteur Oui / Non / pas un prescripteur se tranche avec Cyrielle, puis on complète PRESCRIPTEURS_LIST.
+const CANDIDAT_PATTERNS = [
+  { motif: 'fonds / capital-investissement', re: /\b(capital|partners|ventures?|private equity|investissement|investment|fonds|asset management|gestion d.actifs|business angels?)\b/i },
+  { motif: 'fédération / association / syndicat', re: /\b(f[ée]d[ée]ration|federation|association|syndicat|union des|confederation|conf[ée]d[ée]ration)\b/i },
+  { motif: 'réseau / club / alumni', re: /\b(r[ée]seau|club|alumni|cercle|communaut[ée]|incubateur|think tank)\b/i },
+  { motif: 'chambre / institution', re: /\b(chambre de commerce|cci|medef|cpme|business france|bpifrance)\b/i },
+  { motif: 'cabinet de chasse / management de transition', re: /\b(executive search|chasseur de t[êe]tes|management de transition|interim management)\b/i },
+]
+
+/** Retourne le motif si le nom ressemble à un prescripteur INCONNU, sinon null. */
+export function candidatPrescripteur(name) {
+  if (!name || prescripteurSecteur(name)) return null
+  const hit = CANDIDAT_PATTERNS.find(p => p.re.test(String(name)))
+  return hit ? hit.motif : null
+}

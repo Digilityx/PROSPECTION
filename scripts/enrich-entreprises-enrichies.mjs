@@ -13,7 +13,7 @@
 import XLSX from 'xlsx'
 import fs from 'fs'
 import path from 'path'
-import { isFakeEntity, prescripteurSecteur, prescripteurHorsCible } from './lib/secteur-overrides.mjs'
+import { isFakeEntity, prescripteurSecteur, prescripteurHorsCible, candidatPrescripteur } from './lib/secteur-overrides.mjs'
 
 const INPUT_FILE = 'ENTREPRISES_ENRICHIES.xlsx'
 const OUT_DIR = 'scripts/generated-sql'
@@ -252,6 +252,7 @@ console.log(`Lues: ${rows.length} lignes depuis ${INPUT_FILE}`)
 // ── Build updates ─────────────────────────────────────────────────────────
 
 const updates = []
+const candidatsPrescripteurs = []
 let mappedCount = 0
 let unmappedCount = 0
 const unmappedIndustries = {}
@@ -311,6 +312,8 @@ for (const r of rows) {
       update.secteur_digi = presc
       hasChange = true
     }
+    const motif = candidatPrescripteur(nom)
+    if (motif) candidatsPrescripteurs.push({ id: r.id, nom, motif, secteur: r.secteur_digi ?? '' })
     if (prescripteurHorsCible(nom)) {
       update.hors_cible = true
       hasChange = true
@@ -338,6 +341,16 @@ updates.forEach(u => {
 if (Object.keys(dist).length > 0) {
   console.log('\nDistribution secteur_digi (nouvellement mappés):')
   Object.entries(dist).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => console.log(`  ${k}: ${v}`))
+}
+
+// Candidats prescripteurs : à décider avec Cyrielle (jamais appliqués automatiquement)
+if (candidatsPrescripteurs.length > 0) {
+  const csv = ['id,nom,motif,secteur_actuel']
+    .concat(candidatsPrescripteurs.map(c => [c.id, c.nom, c.motif, c.secteur]
+      .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')))
+    .join('\n')
+  fs.writeFileSync(path.join(OUT_DIR, 'candidats_prescripteurs.csv'), csv + '\n')
+  console.log(`\nCandidats prescripteurs à décider: ${candidatsPrescripteurs.length} (voir ${OUT_DIR}/candidats_prescripteurs.csv)`)
 }
 
 // ── Generate SQL ──────────────────────────────────────────────────────────
