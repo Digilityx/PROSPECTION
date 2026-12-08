@@ -87,7 +87,7 @@ function SecteurDropdown({ all, selected, onChange }: {
 
   const tierOf = (s: string) => {
     if (['Pharma/Santé', 'BAF', 'BAF - Prescripteur'].includes(s)) return 'Tier 1'
-    if (['Concurrent', 'Administrations & Organisations publiques/non lucratives'].includes(s)) return 'Hors-Tier'
+    if (['Concurrent', 'Administrations & Organisations publiques/non lucratives', 'Administrations & Organisations publiques/non lucratives - Prescripteur'].includes(s)) return 'Hors-Tier'
     if (s === 'Non classé') return 'Tier 3'
     return 'Tier 2'
   }

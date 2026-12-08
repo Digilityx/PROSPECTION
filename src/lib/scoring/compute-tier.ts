@@ -1,7 +1,7 @@
 import type { CompanyTypology, SecteurDigi, IcpStatus, Tier } from '../types'
 
 const SECTEURS_PRIORITAIRES: SecteurDigi[] = ['Pharma/Santé', 'BAF', 'BAF - Prescripteur']
-const SECTEURS_HORS_TIER: SecteurDigi[] = ['Concurrent', 'Administrations & Organisations publiques/non lucratives']
+const SECTEURS_HORS_TIER: SecteurDigi[] = ['Concurrent', 'Administrations & Organisations publiques/non lucratives', 'Administrations & Organisations publiques/non lucratives - Prescripteur']
 const TYPOLOGIES_HORS_TIER: CompanyTypology[] = ['TPE', 'Startup']
 
 /**
@@ -53,7 +53,7 @@ export interface TierResult {
  *
  * ICP = Non (→ Hors-Tier) :
  *  - Typology absente, TPE ou Startup
- *  - Secteur "Concurrent" ou "Administrations & Organisations publiques/non lucratives"
+ *  - Secteur "Concurrent", "Administrations & Organisations publiques/non lucratives" ou "Administrations & Organisations publiques/non lucratives - Prescripteur"
  *
  * ICP = Non spécifié (→ Tier 3) :
  *  - Typology éligible (Grand Groupe, ETI, PME) × Secteur absent

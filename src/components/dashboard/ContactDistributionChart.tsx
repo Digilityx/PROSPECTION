@@ -15,7 +15,7 @@ const ALL_SECTEURS = [
 
 const SECTEUR_TIER_GROUP: Record<string, string> = {
   'Pharma/Santé': 'Tier 1', 'BAF': 'Tier 1', 'BAF - Prescripteur': 'Tier 1',
-  'Concurrent': 'Hors-Tier', 'Administrations & Organisations publiques/non lucratives': 'Hors-Tier',
+  'Concurrent': 'Hors-Tier', 'Administrations & Organisations publiques/non lucratives': 'Hors-Tier', 'Administrations & Organisations publiques/non lucratives - Prescripteur': 'Hors-Tier',
 }
 
 function SecteurFilter({ selected, onChange }: { selected: string[]; onChange: (v: string[]) => void }) {

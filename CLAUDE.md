@@ -262,7 +262,7 @@ Relation many-to-many entre contacts et membres.
 |-----------|------|-----|
 | `hors_cible = true` (positionné manuellement) | **Hors cible** | Non |
 | `company_typology` NULL, TPE ou Startup | Hors-Tier | Non |
-| `secteur_digi = 'Concurrent'` ou `'Administrations & Organisations publiques/non lucratives'` | Hors-Tier | Non |
+| `secteur_digi = 'Concurrent'`, `'Administrations & Organisations publiques/non lucratives'` ou `'Administrations & Organisations publiques/non lucratives - Prescripteur'` | Hors-Tier | Non |
 | Typologie éligible × secteur NULL | Tier 3 | Non spécifié |
 | Secteur = Pharma/Santé, BAF ou BAF - Prescripteur | **Tier 1** | Oui |
 | Autres secteurs ICP | **Tier 2** | Oui |
