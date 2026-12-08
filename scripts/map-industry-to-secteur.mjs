@@ -49,13 +49,21 @@ const RULES = [
     /temporary help/i,
   ]},
 
-  // Luxe
+  // Services aux bâtiments et restauration collective → Prestations aux entreprises
+  // (le client est une entreprise). AVANT Luxe/Hôtellerie/Immobilier pour ne pas être happé
+  // par /restaur/ ou /building/. Immobilier & Construction = construire, aménager, vendre, gérer des biens.
+  { secteur: 'Prestations aux entreprises', patterns: [
+    /facilities services/i, /facility management/i, /services aux bâtiments/i, /building services/i,
+    /janitorial/i, /cleaning/i, /nettoyage/i, /propreté/i, /multiservice/i,
+    /security and investigations/i, /sécurité privée/i, /gardiennage/i,
+    /restauration collective/i, /contract cater/i, /catering/i,
+  ]},
+
+  // Luxe — réservé aux maisons de luxe (liste blanche appliquée au reclassement SQL).
+  // Mode / cosmétique grand public → Agroalimentaire & Biens de consommation.
   { secteur: 'Luxe', patterns: [
     /luxe/i, /luxury/i, /joaill/i, /jewel/i, /horlog/i,
-    /fashion/i, /mode /i, /couture/i, /maroquin/i, /leather goods/i,
-    /cosmét/i, /cosmet/i, /parfum/i, /fragrance/i,
-    /wine.*spirit/i, /spirits/i,
-    /habillement/i, /apparel.*fashion/i,
+    /couture/i, /maroquin/i, /leather goods/i,
   ]},
 
   // Hôtellerie, Restauration & Loisirs
@@ -66,9 +74,20 @@ const RULES = [
     /gaming/i, /casino/i, /sports?$/i, /spectator sport/i,
     /fitness/i, /wellness/i, /recreation/i, /amusement/i,
     /music/i, /musique/i, /animation/i,
-    /wine/i, /food.*bever/i, /alimentaire/i,
     /travel/i, /voyage/i, /museum/i, /musée/i,
   ]},
+
+  // Agroalimentaire & Biens de consommation : marques vendues en grande surface / chez des
+  // distributeurs (mode et cosmétique grand public, alimentaire, boissons). Placé APRÈS Hôtellerie
+  // (restauration = services) et AVANT Commerce de Détail.
+  { secteur: 'Agroalimentaire & Biens de consommation', patterns: [
+    /fashion/i, /mode /i, /habillement/i, /apparel/i, /footwear/i, /chaussure/i,
+    /cosmét/i, /cosmet/i, /parfum/i, /fragrance/i, /personal care/i,
+    /wine/i, /spirits/i, /vin /i, /food/i, /beverage/i, /alimentaire/i, /agroalimentaire/i, /boisson/i,
+    /tobacco/i, /tabac/i, /dairy/i, /consumer goods/i, /biens de consommation/i,
+    /sporting goods/i, /articles de sport/i, /furniture/i, /meuble/i
+  ]},
+
 
   // Immobilier & Construction
   { secteur: 'Immobilier & Construction', patterns: [
@@ -99,13 +118,19 @@ const RULES = [
     /engineering services/i, /services d.ingénierie/i, /machinery/i,
   ]},
 
-  // Commerce de Détail
+  // Commerce de Détail — distributeurs uniquement : vendent dans leurs magasins ou sur leur site
+  // des produits, souvent de plusieurs marques (Carrefour, IKEA, H&M, Decathlon).
+  // Gros / import-export / marketplaces B2B ne sont plus ici (à qualifier à la main).
   { secteur: 'Commerce de Détail', patterns: [
     /grande distribution/i, /supermar/i, /hypermar/i, /grocery/i,
     /commerce de détail/i, /\bretail\b/i,
-    /wholesale/i, /commerce de gros/i, /consumer goods/i, /biens de consommation/i,
     /e-commerce/i, /ecommerce/i, /commerce en ligne/i, /online.*retail/i,
-    /marketplace/i, /place de marché/i,
+  ]},
+
+  // « Services d'information » (NielsenIQ, Gartner…) → Prestations aux entreprises,
+  // AVANT Technologie & IT (et jamais Éducation). Ne matche pas « Information Technology & Services ».
+  { secteur: 'Prestations aux entreprises', patterns: [
+    /information services?\b/i, /services? d.information/i,
   ]},
 
   // Technologie & IT — AVANT Éducation pour éviter les faux positifs sur /training/, /information/
@@ -115,7 +140,7 @@ const RULES = [
     /data /i, /données/i, /blockchain/i, /crypto/i,
     /semiconductor/i, /semi-conducteur/i, /computer/i, /informatiq/i,
     /internet/i, /web /i, /mobile/i, /plateforme/i, /platform/i,
-    /it service/i, /it consult/i, /information tech/i, /information service/i,
+    /it service/i, /it consult/i, /information tech/i,
     /technolog/i, /télécom/i, /telecom/i, /network/i, /réseau/i,
     /electronic/i, /électroniq/i, /hardware/i, /matériel/i,
     /robotiq/i, /robotic/i, /iot/i, /embedded/i,

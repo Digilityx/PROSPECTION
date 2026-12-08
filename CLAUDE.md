@@ -602,6 +602,7 @@ HAVING COUNT(*) > 1;
 | `enrich-entreprises-enrichies.mjs` | Applique les données du fichier `ENTREPRISES_ENRICHIES.xlsx` en base. |
 | `find-tier1-sans-relation-dans-xlsx.mjs` | Trouve les contacts Tier 1 sans relation membre dans les xlsx existants. |
 | `map-industry-to-secteur.mjs` | Mappe les industries LinkedIn vers `secteur_digi`. BAF et Technologie & IT passent avant Éducation pour éviter les faux positifs. |
+| `lib/secteur-overrides.mjs` | Règles par NOM d'entreprise (08/12/2026) : fausses entités → `hors_cible`, fonds / réseaux / cabinets prescripteurs → secteur « - Prescripteur ». Utilisé par `enrich-entreprises-enrichies.mjs`. Les règles par industrie : « Information Services » → Prestations aux entreprises, services aux bâtiments et restauration collective → Prestations, Luxe resserré, Agroalimentaire & Biens de consommation. |
 | `verify-classification.mjs` | Vérifie la cohérence des classifications en base vs les règles du script. |
 
 ### Diagnostic dérive `entreprise_id` (à relancer après import massif)

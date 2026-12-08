@@ -13,6 +13,7 @@
 import XLSX from 'xlsx'
 import fs from 'fs'
 import path from 'path'
+import { isFakeEntity, prescripteurSecteur } from './lib/secteur-overrides.mjs'
 
 const INPUT_FILE = 'ENTREPRISES_ENRICHIES.xlsx'
 const OUT_DIR = 'scripts/generated-sql'
@@ -51,13 +52,20 @@ const RULES = [
     /temporary help/i,
   ]},
 
-  // Luxe
+  // Services aux bâtiments et restauration collective → Prestations aux entreprises
+  // (le client est une entreprise). AVANT Luxe/Hôtellerie/Immobilier pour ne pas être happé
+  // par /restaur/ ou /building/. Immobilier & Construction = construire, aménager, vendre, gérer des biens.
+  { secteur: 'Prestations aux entreprises', patterns: [
+    /facilities services/i, /facility management/i, /building services/i,
+    /janitorial/i, /cleaning/i, /multiservice/i,
+    /security and investigations/i,
+    /contract cater/i, /catering/i,
+  ]},
+
+  // Luxe — réservé aux maisons de luxe (liste blanche appliquée au reclassement SQL).
   { secteur: 'Luxe', patterns: [
     /luxury/i, /jewel/i, /watch/i,
-    /fashion/i, /couture/i, /leather goods/i, /maroquin/i,
-    /cosmetic/i, /fragrance/i,
-    /wine.*spirit/i, /spirits/i,
-    /apparel.*fashion/i,
+    /couture/i, /leather goods/i, /maroquin/i,
   ]},
 
   // Hôtellerie, Restauration & Loisirs
@@ -68,9 +76,20 @@ const RULES = [
     /gaming/i, /casino/i, /spectator sport/i,
     /fitness/i, /wellness/i, /recreation/i, /amusement/i,
     /music/i, /animation/i,
-    /food.*beverage/i, /food and beverage service/i,
+    /food and beverage service/i,
     /travel/i, /museum/i, /sports$/i,
   ]},
+
+  // Agroalimentaire & Biens de consommation : marques vendues en grande surface / chez des
+  // distributeurs (mode et cosmétique grand public, alimentaire, boissons). Placé APRÈS Hôtellerie
+  // (restauration = services) et AVANT Commerce de Détail.
+  { secteur: 'Agroalimentaire & Biens de consommation', patterns: [
+    /fashion/i, /apparel/i, /footwear/i,
+    /cosmetic/i, /fragrance/i, /personal care/i,
+    /wine/i, /spirits/i, /\bfood\b/i, /beverage/i, /dairy/i, /tobacco/i,
+    /consumer goods/i, /sporting goods/i, /furniture/i
+  ]},
+
 
   // Immobilier & Construction
   { secteur: 'Immobilier & Construction', patterns: [
@@ -100,12 +119,16 @@ const RULES = [
     /shipbuilding/i, /glass.*ceramic/i,
   ]},
 
-  // Commerce de Détail
+  // Commerce de Détail — distributeurs uniquement (Carrefour, IKEA, H&M, Decathlon).
   { secteur: 'Commerce de Détail', patterns: [
     /\bretail\b/i, /supermar/i, /hypermar/i, /grocery/i,
-    /wholesale/i, /consumer goods/i,
     /e-commerce/i, /ecommerce/i,
-    /import.*export/i,
+  ]},
+
+  // « Services d'information » (NielsenIQ, Gartner…) → Prestations aux entreprises,
+  // AVANT Technologie & IT (et jamais Éducation). Ne matche pas « Information Technology & Services ».
+  { secteur: 'Prestations aux entreprises', patterns: [
+    /information services?\b/i, /services? d.information/i,
   ]},
 
   // Technologie & IT — AVANT Éducation
@@ -114,7 +137,7 @@ const RULES = [
     /artificial intelligen/i, /machine learning/i,
     /semiconductor/i, /computer/i, /informatiq/i,
     /internet/i,
-    /it service/i, /it consult/i, /information tech/i, /information service/i,
+    /it service/i, /it consult/i, /information tech/i,
     /technolog/i, /telecom/i, /network/i,
     /electronic/i, /hardware/i,
     /robotic/i, /iot/i,
@@ -276,6 +299,20 @@ for (const r of rows) {
     }
   }
 
+  // Règles par nom (voir scripts/lib/secteur-overrides.mjs)
+  const nom = r.company_name ?? r.name ?? null
+  if (nom) {
+    if (isFakeEntity(nom)) {
+      update.hors_cible = true
+      hasChange = true
+    }
+    const presc = prescripteurSecteur(nom)
+    if (presc) {
+      update.secteur_digi = presc
+      hasChange = true
+    }
+  }
+
   if (hasChange) updates.push(update)
 }
 
@@ -325,6 +362,9 @@ for (let i = 0; i < updates.length; i += BATCH) {
     }
     if ('secteur_digi' in u) {
       sets.push(`secteur_digi = ${escSql(u.secteur_digi)}`)
+    }
+    if (u.hors_cible) {
+      sets.push('hors_cible = TRUE')
     }
     return `UPDATE entreprises SET ${sets.join(', ')} WHERE id = '${u.id}';`
   })
